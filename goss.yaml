@@ -1,0 +1,46 @@
+process:
+  node:
+    running: true
+
+user:
+  node:
+    exists: true
+    uid: 1000
+
+file:
+  /app/dist/index.js:
+    exists: true
+    contents:
+      - "cloud-print.js"
+  /app/dist/tools/cloud-print.js:
+    exists: true
+    contents:
+      - "cloud_print"
+
+command:
+  id -u:
+    exit-status: 0
+    stdout:
+      - "1000"
+  # needed at runtime: unzip tells a sliced 3MF apart, curl does the implicit-FTPS upload
+  which curl unzip mcp-proxy:
+    exit-status: 0
+  # a real MCP round trip through mcp-proxy: initialize, then tools/list must offer
+  # upstream's tools plus the local cloud_print (no printer behind it, so nothing is called)
+  ? node -e 'const u="http://127.0.0.1:8080/mcp",h={"Content-Type":"application/json",Accept:"application/json, text/event-stream","X-API-Key":"goss"};const j=async(b,s)=>{const r=await fetch(u,{method:"POST",headers:s?{...h,"mcp-session-id":s}:h,body:JSON.stringify(b)});return[r.headers.get("mcp-session-id"),await r.text()]};(async()=>{const[s]=await j({jsonrpc:"2.0",id:1,method:"initialize",params:{protocolVersion:"2025-06-18",capabilities:{},clientInfo:{name:"goss",version:"1"}}});await j({jsonrpc:"2.0",method:"notifications/initialized"},s);const[,t]=await j({jsonrpc:"2.0",id:2,method:"tools/list"},s);const n=(t.match(/"name":"[a-z_0-9]+"/g)||[]).length;console.log("tools",n,t.includes("\"cloud_print\"")?"cloud_print":"MISSING");})()'
+  : timeout: 60000
+    exit-status: 0
+    stdout:
+      - "/^tools (2[0-9]|[3-9][0-9]) cloud_print$/"
+
+port:
+  tcp6:8080:
+    listening: true
+
+http:
+  # the endpoint is guarded: no X-API-Key, no MCP
+  http://127.0.0.1:8080/mcp:
+    status: 401
+    allow-insecure: false
+    no-follow-redirects: true
+    timeout: 5000

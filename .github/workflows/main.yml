@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    tags:
+      - '*'
+  # test only: the shared workflow skips deploy on pull requests
+  pull_request:
+    branches: [main]
+
+# new repos get a read-only GITHUB_TOKEN; the release and CHANGELOG commit need write
+permissions:
+  contents: write
+
+jobs:
+  main:
+    uses: visibilityspots/github-workflows/.github/workflows/main.yml@main
+    with:
+      # 64-bit only: node:22-slim has no armv6/armv7 build
+      platforms: 'linux/amd64,linux/arm64'
+      # no printer behind it: goss tests the proxy, the API key guard and tools/list
+      run_args: '-e MCP_PROXY_API_KEY=goss'
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
