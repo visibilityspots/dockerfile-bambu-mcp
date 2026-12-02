@@ -26,9 +26,14 @@ RUN cp /patches/cloud-print.ts src/tools/cloud-print.ts \
 
 # The lockfile is committed upstream, so `npm ci` is reproducible. devDependencies
 # are needed for `npm run build` (tsc) and pruned straight after.
+# `npm update` then moves the runtime dependencies to the newest release inside the
+# ranges upstream's package.json allows: upstream's lockfile lags behind patch
+# releases that fix CVEs Trivy flags (proxy-addr, cross-spawn, ws, hono, qs, ...).
+# The ranges still bound it, so this is the same set of packages, only patched.
 RUN npm ci \
  && npm run build \
- && npm prune --omit=dev
+ && npm prune --omit=dev \
+ && npm update --omit=dev
 
 FROM node:22-slim AS production
 
@@ -38,8 +43,14 @@ ENV NODE_ENV=production
 # That is right for a desktop client that spawns the process, not for a client that
 # connects to a URL over the network. mcp-proxy spawns the stdio server and fronts it
 # with streamable-http, which leaves upstream's source untouched.
+#
+# npm itself is only needed for that install. Its bundled dependencies (tar,
+# sigstore, cross-spawn, ...) were most of Trivy's findings on this image, and
+# nothing runs npm at runtime, so it is removed afterwards.
 RUN npm install -g mcp-proxy@6.7.11 \
- && npm cache clean --force
+ && npm cache clean --force \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 
 # unzip is how upstream tells a sliced 3MF from an unsliced one (is3mfSliced runs
 # `unzip -l` and looks for plate_N.gcode). Without it the check silently returns
