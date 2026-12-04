@@ -108,7 +108,7 @@ list upstream's tools plus `cloud_print`. `goss_wait.yaml` waits until the port 
 ```
 $ dgoss run -e MCP_PROXY_API_KEY=goss visibilityspots/bambu-mcp:dev
 ...
-Count: 14, Failed: 0, Skipped: 0
+Count: 18, Failed: 0, Skipped: 0
 INFO: Deleting container
 ```
 

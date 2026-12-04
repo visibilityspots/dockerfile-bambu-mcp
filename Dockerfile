@@ -72,6 +72,18 @@ COPY --from=builder /src/dist ./dist
 COPY --from=builder /src/node_modules ./node_modules
 COPY --from=builder /src/package.json ./
 
+# Upstream's default save folder is ~/Downloads: camera_snapshot, camera_record,
+# makerworld_download and the print monitor all write there when no path is given.
+# node:22-slim has no /home/node/Downloads, and camera_snapshot writes from inside a
+# socket callback, so the ENOENT is uncaught and takes the whole MCP down (mcp-proxy
+# stays up and answers every call with "Not connected").
+# Point ~/Downloads at /data, the print-file volume in the Nomad job, so default saves
+# land somewhere a person can reach. /data is created here too, owned by node, so the
+# default still works when nothing is mounted there.
+RUN mkdir -p /data \
+ && chown node:node /data \
+ && ln -s /data /home/node/Downloads
+
 USER node
 EXPOSE 8080
 

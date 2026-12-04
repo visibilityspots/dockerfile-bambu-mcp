@@ -16,8 +16,16 @@ file:
     exists: true
     contents:
       - "cloud_print"
+  # upstream's default save folder (camera_snapshot etc.); missing, it crashed the MCP
+  /home/node/Downloads:
+    exists: true
+    filetype: symlink
+    linked-to: /data
 
 command:
+  # the default save folder must be writable by the node user
+  touch /home/node/Downloads/.goss-write && rm /home/node/Downloads/.goss-write:
+    exit-status: 0
   id -u:
     exit-status: 0
     stdout:
