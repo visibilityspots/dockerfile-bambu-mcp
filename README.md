@@ -131,7 +131,7 @@ a tag is pushed. Pushing to `main` builds nothing; a pull request only builds an
 
 ## Updates
 
-`upstream-watch` checks every day whether `version` in upstream's `package.json` went up, and moves `BAMBU_MCP_REF` to that commit (and `mcp-proxy` within its major) with `.github/upstream-bump.sh`. It runs the build and `dgoss` test on a branch and opens a pull request with the result. Merging it makes `upstream-tag` tag the merge commit `v<version>-<N>` and start the release. Closing the PR does nothing.
+When Argus sees `version` in upstream's `package.json` go up, it starts `upstream-watch`, which moves `BAMBU_MCP_REF` to that commit (and `mcp-proxy` within its major) with `.github/upstream-bump.sh`. It runs the build and `dgoss` test on a branch and opens a pull request with the result. Merging it makes `upstream-tag` tag the merge commit `v<version>-<N>` and start the release. Closing the PR does nothing.
 
 ## License
 
