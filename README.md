@@ -129,6 +129,10 @@ Images are built and pushed by the shared workflow in
 [visibilityspots/github-workflows](https://github.com/visibilityspots/github-workflows) when
 a tag is pushed. Pushing to `main` builds nothing; a pull request only builds and runs dgoss.
 
+## Updates
+
+`upstream-watch` checks every day whether `version` in upstream's `package.json` went up, and moves `BAMBU_MCP_REF` to that commit (and `mcp-proxy` within its major) with `.github/upstream-bump.sh`. It runs the build and `dgoss` test on a branch and opens a pull request with the result. Merging it makes `upstream-tag` tag the merge commit `v<version>-<N>` and start the release. Closing the PR does nothing.
+
 ## License
 
 Distributed under the [MIT license](https://github.com/visibilityspots/dockerfile-bambu-mcp/blob/main/LICENSE).
