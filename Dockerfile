@@ -47,7 +47,7 @@ ENV NODE_ENV=production
 # npm itself is only needed for that install. Its bundled dependencies (tar,
 # sigstore, cross-spawn, ...) were most of Trivy's findings on this image, and
 # nothing runs npm at runtime, so it is removed afterwards.
-RUN npm install -g mcp-proxy@6.7.11 \
+RUN npm install -g mcp-proxy@6.11.5 \
  && npm cache clean --force \
  && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
       /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
